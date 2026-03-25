@@ -1,9 +1,15 @@
 package ru.martuanov.menu.adapter
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.PopupMenu
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import ru.martuanov.menu.R
 import ru.martuanov.menu.databinding.CardPostBinding
+import ru.martuanov.menu.databinding.ItemVideoBinding
 import ru.martuanov.menu.dto.Post
 import java.text.DecimalFormat
 
@@ -18,34 +24,57 @@ class PostViewHolder(
             published.text = post.published
             content.text = post.content
 
-            likeCount.text = formatCount(post.likes)
-            shareCount.text = formatCount(post.shares)
-            viewsCount.text = formatCount(post.views)
+            like.isChecked = post.likedByMe
+            like.text = formatCount(post.likes)
+            share.text = formatCount(post.shares)
+            views.text = formatCount(post.views)
 
-            // Устанавливаем иконку лайка
-            like.setImageResource(
-                if (post.likedByMe) R.drawable.ic_favorite_border
-                else R.drawable.favorite
-            )
+            // Обработка видео
+            if (post.video.isNullOrBlank()) {
+                // Если видео нет, скрываем контейнер
+                videoContainer.removeAllViews()
+                videoContainer.visibility = View.GONE
+            } else {
+                // Если видео есть, показываем контейнер и наполняем его
+                videoContainer.visibility = View.VISIBLE
+                videoContainer.removeAllViews()
+
+                // Инфлейтим layout видео
+                val videoBinding = ItemVideoBinding.inflate(LayoutInflater.from(itemView.context), videoContainer, true)
+
+                // Устанавливаем текст видео (можно показать короткую ссылку)
+                videoBinding.videoUrl.text = post.video
+
+                // Обработка клика на весь блок видео
+                videoContainer.setOnClickListener {
+                    openVideo(post.video!!)
+                }
+            }
 
             // Обработчики кликов
-            like.setOnClickListener {
-                listener.onLike(post)
-            }
+            like.setOnClickListener { listener.onLike(post) }
+            share.setOnClickListener { listener.onShare(post) }
+            avatar.setOnClickListener { listener.onAvatarClick(post) }
 
-            share.setOnClickListener {
-                listener.onShare(post)
-            }
-
-            avatar.setOnClickListener {
-                listener.onAvatarClick(post)
-            }
-
-            // Кнопка меню с PopupMenu
+            // Кнопка меню
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
             }
         }
+    }
+
+    private fun openVideo(videoUrl: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl))
+
+        // Получаем список приложений, которые могут обработать Intent
+        val packageManager = itemView.context.packageManager
+        val activities = packageManager.queryIntentActivities(intent, 0)
+
+        // Логируем результат
+        Log.d("VideoIntent", "queryIntentActivities: $activities")
+
+        val resolveInfo = intent.resolveActivity(packageManager)
+        Log.d("VideoIntent", "resolveActivity: $resolveInfo")
     }
 
     private fun showPopupMenu(anchor: View, post: Post) {
@@ -70,8 +99,7 @@ class PostViewHolder(
             show()
         }
     }
-
-    private fun formatCount(count: Int): String {
+        private fun formatCount(count: Int): String {
         return when {
             count >= 1_000_000 -> {
                 val millions = count / 1_000_000.0

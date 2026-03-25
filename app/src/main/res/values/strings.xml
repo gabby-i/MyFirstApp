@@ -12,5 +12,16 @@
     <string name="post_hint">What’s new with you?</string>
     <string name="save_post">"To publish "</string>
     <string name="cancel_edit_hint">Editing</string>
-    <string name="cancel_edit">Cancel</string>
-    </resources>
+    <string name="cancel_edit">Cancel edit</string>
+    <string name="add_post">Add post</string>
+    <string name="edit_post_title">Edit post</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit_post_edit_title">Edit the post</string>
+    <string name="error_empty_content">The text cannot be empty.</string>
+    <string name="play_video">Play the video</string>
+    <string name="open_external">Open in an external application</string>
+    <string name="error_no_video_app">No video viewing app found</string>
+    <string name="error_cannot_open_video">Couldn\'t open the video</string>
+    <string name="share_post_via">Share via</string>
+</resources>

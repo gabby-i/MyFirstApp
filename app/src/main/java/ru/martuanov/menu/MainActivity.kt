@@ -1,11 +1,14 @@
 package ru.martuanov.menu
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.addTextChangedListener
+import com.google.android.material.internal.ViewUtils.showKeyboard
+import ru.martuanov.menu.activity.EditPostContract
 import ru.martuanov.menu.adapter.OnPostInteractionListener
 import ru.martuanov.menu.adapter.PostsAdapter
 import ru.martuanov.menu.databinding.ActivityMainBinding
@@ -26,13 +29,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onShare(post: Post) {
+            // Создаем Intent для отправки текста
+            val shareIntent = Intent().apply {
+                action = Intent.ACTION_SEND
+                putExtra(Intent.EXTRA_TEXT, post.content)
+                type = "text/plain"
+            }
+
+            // Создаем Chooser с заголовком
+            val chooserIntent = Intent.createChooser(shareIntent, getString(R.string.share_post_via))
+            startActivity(chooserIntent)
+
+            // Увеличиваем счетчик репостов
             viewModel.shareById(post.id)
-            Toast.makeText(this@MainActivity, "Репост +1", Toast.LENGTH_SHORT).show()
         }
 
+
         override fun onEdit(post: Post) {
-            // Сохраняем ID редактируемого поста
-            editingPostId = post.id
+            editingPostId=post.id
+            // Запускаем редактирование существующего поста с текстом
+            editPostLauncher.launch(post.content)
             // Устанавливаем текст в поле ввода
             binding.content.setText(post.content)
             binding.content.setSelection(binding.content.text.length)
@@ -68,8 +84,12 @@ class MainActivity : AppCompatActivity() {
         viewModel.data.observe(this) { posts ->
             adapter.submitList(posts)
         }
+        binding.fab.setOnClickListener {
+            // Запускаем создание нового поста
+            editPostLauncher.launch(null)  // null означает создание нового
+        }
 
-        // Отслеживание изменений текста от пользователя
+            // Отслеживание изменений текста от пользователя
         binding.content.addTextChangedListener { text ->
             // Обновляем ViewModel при изменении текста пользователем
             viewModel.changeContent(text.toString())
@@ -81,17 +101,6 @@ class MainActivity : AppCompatActivity() {
             if (text.isBlank()) {
                 Toast.makeText(this, "Введите текст поста", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
-            }
-
-            // Если редактируем существующий пост
-            if (editingPostId != 0L) {
-                // Получаем текущий пост из ViewModel, обновляем его контент и сохраняем
-                viewModel.saveEditedPost(editingPostId, text)
-                editingPostId = 0L
-            } else {
-                // Создаем новый пост
-                viewModel.changeContent(text)
-                viewModel.save()
             }
 
             // Очищаем поле ввода
@@ -114,6 +123,17 @@ class MainActivity : AppCompatActivity() {
             hideKeyboard(binding.content)
             // Отменяем редактирование в ViewModel
             viewModel.cancelEdit()
+        }
+    }
+    private val editPostLauncher = registerForActivityResult(EditPostContract()) { result ->
+        if (!result.isNullOrBlank()) {
+            if (editingPostId != 0L) {
+                viewModel.saveEditedPost(editingPostId, result)
+                editingPostId = 0L
+            } else {
+                viewModel.changeContent(result)
+                viewModel.save()
+            }
         }
     }
 

@@ -25,7 +25,7 @@
         android:backgroundTint="#1A000000"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/content">
+        app:layout_constraintTop_toBottomOf="@id/videoContainer" >
 
         <TextView
             android:id="@+id/link_title"
@@ -85,16 +85,17 @@
         app:layout_constraintTop_toTopOf="@id/avatar"
         tools:text="Нетология. Университет интернет-профессий" />
 
-    <ImageButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/menu"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
-        android:background="@android:color/transparent"
-        android:src="@drawable/ic_menu"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:contentDescription="@string/menu_description"
+        app:icon="@drawable/ic_menu"
+        app:iconGravity="textStart"
+        style="@style/Widget.AppTheme.MenuButton"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/avatar"
-        app:tint="@android:color/darker_gray" />
+        app:layout_constraintTop_toTopOf="@id/avatar" />
+
 
     <TextView
         android:id="@+id/published"
@@ -108,7 +109,15 @@
         app:layout_constraintStart_toStartOf="@id/author"
         app:layout_constraintTop_toBottomOf="@id/author"
         tools:text="21 мая в 18:36" />
-
+    <FrameLayout
+        android:id="@+id/videoContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        app:layout_constraintTop_toBottomOf="@id/content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" >
     <LinearLayout
         android:id="@+id/actions"
         android:layout_width="0dp"
@@ -118,66 +127,45 @@
         android:gravity="center_vertical"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/link_block">
+        app:layout_constraintTop_toBottomOf="@id/link_block" />
 
-        <ImageButton
+        <!-- Кнопка лайка (Toggle Button) -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/like"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_favorite_border"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
             android:contentDescription="@string/like_description"
-            android:layout_marginEnd="16dp"
-            app:tint="@color/purple_500" />
+            app:icon="@drawable/ic_favorite_border"
+            app:iconGravity="textStart"
+            android:text="0"
+            style="@style/Widget.AppTheme.LikeButton" />
 
-        <TextView
-            android:id="@+id/like_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="32dp"
-            android:text="150"
-            android:textColor="@color/purple_500"
-            android:textSize="14sp"
-            tools:text="150" />
-
-        <ImageButton
+        <!-- Кнопка репоста -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/share"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_share"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
             android:contentDescription="@string/share_description"
-            android:layout_marginEnd="16dp"
-            app:tint="@color/purple_500" />
+            app:icon="@drawable/ic_share"
+            app:iconGravity="textStart"
+            android:text="0"
+            style="@style/Widget.AppTheme.ShareButton" />
 
-        <TextView
-            android:id="@+id/share_count"
+        <!-- Кнопка просмотров (не кликабельная, просто для отображения) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/views"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="32dp"
-            android:text="25"
-            android:textColor="@color/purple_500"
-            android:textSize="14sp"
-            tools:text="25" />
-
-        <ImageButton
-            android:id="@+id/views_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@android:color/transparent"
-            android:src="@drawable/ic_visibility"
+            android:layout_marginStart="16dp"
+            android:clickable="false"
+            android:focusable="false"
             android:contentDescription="@string/views_description"
-            android:layout_marginEnd="8dp"
-            app:tint="@android:color/darker_gray" />
+            app:icon="@drawable/ic_visibility"
+            app:iconGravity="textStart"
+            android:text="0"
+            style="@style/Widget.AppTheme.ShareButton" />
 
-        <TextView
-            android:id="@+id/views_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="5.7K"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="14sp"
-            tools:text="5.7K" />
-    </LinearLayout>
-
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

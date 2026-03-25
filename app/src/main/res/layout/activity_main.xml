@@ -15,6 +15,15 @@
         app:layout_constraintBottom_toTopOf="@+id/editBarrier"
         app:layout_constraintTop_toTopOf="parent"
         tools:listitem="@layout/card_post" />
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:src="@android:drawable/ic_input_add"
+        android:contentDescription="@string/add_post"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Барьер, разделяющий список и панель ввода -->
     <androidx.constraintlayout.widget.Barrier
