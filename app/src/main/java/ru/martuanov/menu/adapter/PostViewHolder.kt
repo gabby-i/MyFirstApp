@@ -8,10 +8,12 @@ import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import ru.martuanov.menu.R
+import ru.martuanov.menu.Util.FormateUtils
 import ru.martuanov.menu.databinding.CardPostBinding
 import ru.martuanov.menu.databinding.ItemVideoBinding
 import ru.martuanov.menu.dto.Post
 import java.text.DecimalFormat
+
 
 class PostViewHolder(
     private val binding: CardPostBinding,
@@ -25,9 +27,9 @@ class PostViewHolder(
             content.text = post.content
 
             like.isChecked = post.likedByMe
-            like.text = formatCount(post.likes)
-            share.text = formatCount(post.shares)
-            views.text = formatCount(post.views)
+            like.text = FormateUtils.formatCount(post.likes)
+            share.text = FormateUtils.formatCount(post.shares)
+            views.text = FormateUtils.formatCount(post.views)
 
             // Обработка видео
             if (post.video.isNullOrBlank()) {
@@ -40,7 +42,11 @@ class PostViewHolder(
                 videoContainer.removeAllViews()
 
                 // Инфлейтим layout видео
-                val videoBinding = ItemVideoBinding.inflate(LayoutInflater.from(itemView.context), videoContainer, true)
+                val videoBinding = ItemVideoBinding.inflate(
+                    LayoutInflater.from(itemView.context),
+                    videoContainer,
+                    true
+                )
 
                 // Устанавливаем текст видео (можно показать короткую ссылку)
                 videoBinding.videoUrl.text = post.video
@@ -51,17 +57,38 @@ class PostViewHolder(
                 }
             }
 
-            // Обработчики кликов
-            like.setOnClickListener { listener.onLike(post) }
-            share.setOnClickListener { listener.onShare(post) }
-            avatar.setOnClickListener { listener.onAvatarClick(post) }
+            root.setOnClickListener {
+                listener.onPostClick(post)
+            }
+            fun View.stopPropagation() {
+                isClickable = true
+                setOnClickListener {}
+            }
 
-            // Кнопка меню
+            // Обработчики для интерактивных элементов должны вызывать stopPropagation
+            // чтобы не срабатывал клик на root
+            like.setOnClickListener {
+                listener.onLike(post)
+                it.stopPropagation()  // предотвращаем всплытие события
+            }
+
+            share.setOnClickListener {
+                listener.onShare(post)
+                it.stopPropagation()
+            }
+
+            avatar.setOnClickListener {
+                listener.onAvatarClick(post)
+                it.stopPropagation()
+            }
+
             menu.setOnClickListener { view ->
                 showPopupMenu(view, post)
+                // menu не должен вызывать onPostClick
             }
         }
     }
+
 
     private fun openVideo(videoUrl: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(videoUrl))
@@ -89,36 +116,16 @@ class PostViewHolder(
                         listener.onEdit(post)
                         true
                     }
+
                     R.id.remove -> {
                         listener.onRemove(post)
                         true
                     }
+
                     else -> false
                 }
             }
             show()
-        }
-    }
-        private fun formatCount(count: Int): String {
-        return when {
-            count >= 1_000_000 -> {
-                val millions = count / 1_000_000.0
-                if (millions % 1.0 == 0.0) {
-                    "${millions.toInt()}M"
-                } else {
-                    DecimalFormat(".").format(millions) + "M"
-                }
-            }
-            count >= 10_000 -> "${count / 1000}K"
-            count >= 1_000 -> {
-                val thousands = count / 1000.0
-                if (thousands % 1.0 == 0.0) {
-                    "${thousands.toInt()}K"
-                } else {
-                    DecimalFormat(".").format(thousands) + "K"
-                }
-            }
-            else -> count.toString()
         }
     }
 }
