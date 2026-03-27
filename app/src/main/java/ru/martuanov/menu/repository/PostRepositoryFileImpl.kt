@@ -105,6 +105,7 @@ class PostRepositoryFileImpl(
         saveData()
     }
 
+
     override fun removeById(id: Long) {
         posts = posts.filter { it.id != id }
         _data.value = posts

@@ -5,20 +5,31 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import ru.martuanov.menu.dto.Post
 import ru.martuanov.menu.repository.PostRepository
-import ru.martuanov.menu.repository.PostRepositoryFileImpl  // или другую реализацию
+import ru.martuanov.menu.repository.PostRepositorySQLiteImpl
+import ru.martuanov.menu.db.AppDb
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class PostViewModel(application: Application) : AndroidViewModel(application) {
 
-    // Используем файловую реализацию с передачей контекста приложения
-    private val repository: PostRepository = PostRepositoryFileImpl(application)
+    private val repository: PostRepository = PostRepositorySQLiteImpl(
+        AppDb.getInstance(application).postDao
+    )
 
     val data: LiveData<List<Post>> = repository.getAll()
 
     private val empty = Post(
         id = 0,
         author = "",
+        authorId = 0,
         content = "",
-        published = ""
+        published = "",
+        likedByMe = false,
+        likes = 0,
+        shares = 0,
+        views = 0,
+        video = null
     )
 
     private val _edited = MutableLiveData(empty)
@@ -42,6 +53,14 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
         _editingMode.value = false
     }
 
+    fun saveEditedPost(postId: Long, newContent: String) {
+        val currentPosts = data.value
+        val updatedPost = currentPosts?.find { it.id == postId }?.copy(content = newContent)
+        if (updatedPost != null) {
+            repository.save(updatedPost)
+        }
+    }
+
     fun edit(post: Post) {
         _edited.value = post
         _editingMode.value = true
@@ -61,5 +80,4 @@ class PostViewModel(application: Application) : AndroidViewModel(application) {
         _editingMode.value = false
     }
 }
-
 

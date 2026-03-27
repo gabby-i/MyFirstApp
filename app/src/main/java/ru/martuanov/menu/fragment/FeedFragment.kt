@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import ru.martuanov.menu.R
+import ru.martuanov.menu.activity.EditPostContract
 import ru.martuanov.menu.adapter.OnPostInteractionListener
 import ru.martuanov.menu.adapter.PostsAdapter
 import ru.martuanov.menu.databinding.FragmentFeedBinding
@@ -46,8 +47,15 @@ class FeedFragment : Fragment() {
         }
 
         override fun onEdit(post: Post) {
-            // Пока оставим заглушку, реализуем позже
-            Toast.makeText(requireContext(), "Edit post ${post.id}", Toast.LENGTH_SHORT).show()
+          /*  val bundle = Bundle().apply {
+                putString("postContent", post.content)
+            }
+            findNavController().navigate(
+                R.id.action_postDetailFragment_to_newPostFragment,
+                bundle
+            )*/
+            editingPostId = post.id
+            editPostLauncher.launch(post.content)
         }
 
         override fun onRemove(post: Post) {
@@ -83,10 +91,22 @@ class FeedFragment : Fragment() {
 
         binding.fab.setOnClickListener {
             // Переход к созданию нового поста
-            findNavController().navigate(R.id.action_feedFragment_to_newPostFragment)
+            //findNavController().navigate(R.id.action_feedFragment_to_newPostFragment)
+            editPostLauncher.launch(null)
         }
     }
-
+    private var editingPostId: Long = 0L
+    private val editPostLauncher = registerForActivityResult(EditPostContract()) { result ->
+        if (!result.isNullOrBlank()) {
+            if (editingPostId != 0L) {
+                viewModel.saveEditedPost(editingPostId, result)
+                editingPostId = 0L
+            } else {
+                viewModel.changeContent(result)
+                viewModel.save()
+            }
+        }
+    }
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

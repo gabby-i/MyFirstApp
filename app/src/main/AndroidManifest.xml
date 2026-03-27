@@ -9,7 +9,9 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-
+        <activity
+            android:name=".activity.EditPostActivity"
+            android:exported="false" />
         <activity
             android:name=".activity.AppActivity"
             android:exported="true">
